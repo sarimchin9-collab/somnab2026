@@ -690,10 +690,13 @@
       const logoHtml = p.logo
         ? `<img src="${p.logo}" alt="logo" class="w-16 h-16 object-contain rounded border border-slate-300 bg-white p-1" />`
         : `<div class="w-16 h-16 rounded bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400"><i class="fa-solid fa-school text-xl"></i></div>`;
+      const stampHtml = p.stamp
+        ? `<img src="${p.stamp}" alt="stamp" class="w-16 h-16 object-contain rounded border border-slate-300 bg-white p-1" />`
+        : `<div class="w-16 h-16 rounded bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400"><i class="fa-solid fa-stamp text-xl"></i></div>`;
 
       const body = `
         <div class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-blue-50/70 p-3 rounded-xl border border-blue-200">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-blue-50/70 p-3 rounded-xl border border-blue-200">
             <div class="bg-white p-2.5 rounded-lg border border-slate-200 flex items-center gap-3">
               ${photoHtml}
               <div class="text-xs space-y-1.5">
@@ -717,6 +720,19 @@
                     <input type="file" accept="image/*" class="hidden" onchange="handlePersonImageUpload('${type}', 'logo', this)" />
                   </label>
                   ${p.logo ? `<button type="button" onclick="appData['${type}'].logo='';openPersonModal('${type}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold">លុប</button>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200 flex items-center gap-3">
+              ${stampHtml}
+              <div class="text-xs space-y-1.5">
+                <div class="font-bold text-slate-700">៣. ត្រាសាលា</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <label class="inline-block px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">
+                    <i class="fa-solid fa-stamp mr-1"></i>បញ្ចូលត្រា
+                    <input type="file" accept="image/*" class="hidden" onchange="handlePersonImageUpload('${type}', 'stamp', this)" />
+                  </label>
+                  ${p.stamp ? `<button type="button" onclick="appData['${type}'].stamp='';openPersonModal('${type}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold">លុប</button>` : ''}
                 </div>
               </div>
             </div>
@@ -798,13 +814,33 @@
     }
 
     // Members Modal
+    const ROLE_ORDER = {
+      'នាយក': 1,
+      'នាយកសាលា': 1,
+      'នាយិកា': 2,
+      'នាយករង': 3,
+      'នាយិការង': 4,
+      'បង្រៀន': 5,
+      'បណ្ណារក្ស': 6
+    };
+    function sortMembersByRole() {
+      if (!appData || !Array.isArray(appData.members)) return;
+      appData.members.sort((a, b) => {
+        const ra = ROLE_ORDER[a.role] || 99;
+        const rb = ROLE_ORDER[b.role] || 99;
+        if (ra !== rb) return ra - rb;
+        return (a.name || '').localeCompare(b.name || '', 'km');
+      });
+    }
+
     function openMembersModal() {
+      sortMembersByRole();
       const rows = appData.members.map((m, i) => `
         <tr class="border-b border-slate-200 text-xs sm:text-sm bg-white hover:bg-blue-50/50">
           <td class="py-2 px-2 text-center">${toKhmerDigits(i + 1)}</td>
           <td class="py-2 px-3 font-bold">${m.name}</td>
           <td class="py-2 px-2 text-center">${m.gender}</td>
-          <td class="py-2 px-2 text-center">${m.role || 'បង្រៀន'}</td>
+          <td class="py-2 px-2 text-center">${m.role || '-'}</td>
           <td class="py-2 px-2 text-center font-bold text-blue-700">${m.classGrade || '-'}</td>
           <td class="py-2 px-2 text-center">${m.phone || '-'}</td>
           <td class="py-2 px-2 text-center">${m.note || 'ក្របខណ្ឌ'}</td>
@@ -815,11 +851,11 @@
           <div class="bg-white p-3 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-6 gap-2 items-end">
             <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">គោត្តនាម នាម *</label><input id="m-name" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
             <div><label class="block text-xs font-bold mb-1">ភេទ</label><select id="m-gender" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm bg-white"><option value="ស្រី">ស្រី</option><option value="ប្រុស">ប្រុស</option></select></div>
-            <div><label class="block text-xs font-bold mb-1">តួនាទី</label><select id="m-role" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm bg-white"><option value="បង្រៀន">បង្រៀន</option><option value="នាយកសាលា">នាយកសាលា</option><option value="នាយករង">នាយករង</option><option value="បណ្ណារក្ស">បណ្ណារក្ស</option></select></div>
-            <div><label class="block text-xs font-bold mb-1">បន្ទុកថ្នាក់</label><select id="m-class" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm bg-white"><option value="មត្តេយ្យមធ្យម">មត្តេយ្យមធ្យម</option><option value="មត្តេយ្យខ្ពស់">មត្តេយ្យខ្ពស់</option><option value="មត្តេយ្យសហគមន៍">មត្តេយ្យសហគមន៍</option><option value="ទី១" selected>ទី១</option><option value="ទី២">ទី២</option><option value="ទី៣">ទី៣</option><option value="ទី៤">ទី៤</option><option value="ទី៥">ទី៥</option><option value="ទី៦">ទី៦</option></select></div>
+            <div><label class="block text-xs font-bold mb-1">តួនាទី</label><select id="m-role" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm bg-white"><option value="">-- ទុកទំនេរ --</option><option value="បង្រៀន">បង្រៀន</option><option value="នាយកសាលា">នាយកសាលា</option><option value="នាយិកា">នាយិកា</option><option value="នាយករង">នាយករង</option><option value="នាយិការង">នាយិការង</option><option value="បណ្ណារក្ស">បណ្ណារក្ស</option></select></div>
+            <div><label class="block text-xs font-bold mb-1">បន្ទុកថ្នាក់</label><select id="m-class" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm bg-white"><option value="" selected>-- ទុកទំនេរ --</option><option value="មត្តេយ្យមធ្យម">មត្តេយ្យមធ្យម</option><option value="មត្តេយ្យខ្ពស់">មត្តេយ្យខ្ពស់</option><option value="មត្តេយ្យសហគមន៍">មត្តេយ្យសហគមន៍</option><option value="ទី១">ទី១</option><option value="ទី២">ទី២</option><option value="ទី៣">ទី៣</option><option value="ទី៤">ទី៤</option><option value="ទី៥">ទី៥</option><option value="ទី៦">ទី៦</option></select></div>
             <div><button onclick="addMember()" class="w-full py-2 rounded-lg bg-blue-600 text-white text-sm font-bold">+ បញ្ចូល</button></div>
             <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">លេខទូរស័ព្ទ</label><input id="m-phone" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">ផ្សេងៗ</label><select id="m-note" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm bg-white"><option value="ក្របខណ្ឌ">ក្របខណ្ឌ</option><option value="កិច្ចសន្យា">កិច្ចសន្យា</option><option value="កិច្ចព្រមព្រៀង">កិច្ចព្រមព្រៀង</option><option value="ផ្សេងៗ">ផ្សេងៗ</option></select></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">ផ្សេងៗ</label><select id="m-note" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-sm bg-white"><option value="ក្របខណ្ឌ">ក្របខណ្ឌ</option><option value="កិច្ចសន្យា">កិច្ចសន្យា</option><option value="កិច្ចព្រមព្រៀង">កិច្ចព្រមព្រៀង</option><option value="សហគមន៍">សហគមន៍</option><option value="ផ្សេងៗ">ផ្សេងៗ</option></select></div>
           </div>
           <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
             <table class="w-full text-left border-collapse">
@@ -844,7 +880,7 @@
           <td style="border:1px solid #999;padding:5px;text-align:center;">${toKhmerDigits(i + 1)}</td>
           <td style="border:1px solid #999;padding:5px;font-weight:bold;">${m.name}</td>
           <td style="border:1px solid #999;padding:5px;text-align:center;">${m.gender}</td>
-          <td style="border:1px solid #999;padding:5px;text-align:center;">${m.role || 'បង្រៀន'}</td>
+          <td style="border:1px solid #999;padding:5px;text-align:center;">${m.role || '-'}</td>
           <td style="border:1px solid #999;padding:5px;text-align:center;">${m.classGrade || '-'}</td>
           <td style="border:1px solid #999;padding:5px;text-align:center;">${m.phone || '-'}</td>
           <td style="border:1px solid #999;padding:5px;text-align:center;">${m.note || 'ក្របខណ្ឌ'}</td>
@@ -880,6 +916,7 @@
         phone: document.getElementById('m-phone').value.trim(),
         note: document.getElementById('m-note').value
       });
+      sortMembersByRole();
       saveCurrentSchoolData(true);
       openMembersModal();
     }
@@ -1082,7 +1119,7 @@
           <div style="margin-top:8px;"><strong>៤. សេចក្តីសម្រេច៖</strong><div style="padding-left:24px;white-space:pre-line;text-align:justify;">${data.decision}</div></div>
           <p style="text-indent:36px;margin-top:12px;">កិច្ចប្រជុំបានបញ្ចប់នៅ<strong>${fEndW}</strong> ថ្ងៃ ខែ ឆ្នាំដដែល ក្រោមបរិយាកាសរីករាយ សាមគ្គីភាព និងស្និទ្ធស្នាលបំផុត។</p>
           <div style="display:flex;justify-content:space-between;margin-top:30px;text-align:center;">
-            <div style="width:46%;padding-top:26px;"><strong>បានឃើញ និងឯកភាព</strong><br><strong>នាយក${SCHOOL_NAME}</strong><br><br><br><strong>${appData.principal.name}</strong></div>
+            <div style="width:46%;padding-top:26px;position:relative;"><strong>បានឃើញ និងឯកភាព</strong><br><strong>នាយក${SCHOOL_NAME}</strong><br>${appData.principal.stamp ? `<img src="${appData.principal.stamp}" alt="stamp" style="height:72px;object-fit:contain;margin:4px auto;display:block;" />` : `<br><br>`}<strong>${appData.principal.name}</strong></div>
             <div style="width:50%;"><div style="font-style:italic;font-size:12px;margin-bottom:6px;">${fLunar}<br>ត្រូវនឹងថ្ងៃទី ${fDate}</div><strong>អ្នកកត់ត្រា</strong><br><br><br><strong>${appData.recorder.name}</strong></div>
           </div>
         </div>`;
@@ -1195,17 +1232,27 @@
     function printAttendance(cat) {
       const logoSrc = appData.principal.logo || appData.recorder.logo || '';
       const logoImg = logoSrc ? `<img src="${logoSrc}" alt="logo" style="height:52px;width:52px;object-fit:contain;margin-bottom:4px;" />` : '';
-      const rows = appData.members.map((m,i)=>`<tr><td style="border:1px solid #999;padding:5px;text-align:center;">${toKhmerDigits(i+1)}</td><td style="border:1px solid #999;padding:5px;font-weight:bold;">${m.name}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.gender}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.role||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.classGrade||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempState[m.id]||'មក'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempReason[m.id]||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.phone||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempNote[m.id]||''}</td></tr>`).join('');
+      const rows = appData.members.map((m,i)=>{
+        const sigCell = attTempSig[m.id]
+          ? `<img src="${attTempSig[m.id]}" alt="sig" style="height:28px;max-width:80px;object-fit:contain;display:block;margin:0 auto;" />`
+          : '';
+        return `<tr><td style="border:1px solid #999;padding:5px;text-align:center;">${toKhmerDigits(i+1)}</td><td style="border:1px solid #999;padding:5px;font-weight:bold;">${m.name}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.gender}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.role||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.classGrade||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempState[m.id]||'មក'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempReason[m.id]||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.phone||'-'}</td><td style="border:1px solid #999;padding:3px;text-align:center;">${sigCell}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempNote[m.id]||''}</td></tr>`;
+      }).join('');
       const pa = document.getElementById('print-area');
-      pa.innerHTML = `<div style="font-family:'Kantumruy Pro',sans-serif;">${logoImg ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">${logoImg}<div style="font-weight:bold;font-size:12px;">${appData.ministryDept}<br>${appData.districtOffice}<br>${SCHOOL_NAME}</div></div>` : ''}<h2 style="text-align:center;font-family:'Moul',serif;">បញ្ជីវត្តមានប្រជុំ - ${SCHOOL_NAME}</h2><p style="text-align:center;">កាលបរិច្ឆេទ៖ ${formatKhmerSolarDate(activeAttDate)}</p><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #999;padding:5px;">ល.រ</th><th style="border:1px solid #999;padding:5px;">គោត្តនាម និងនាម</th><th style="border:1px solid #999;padding:5px;">ភេទ</th><th style="border:1px solid #999;padding:5px;">តួនាទី</th><th style="border:1px solid #999;padding:5px;">ថ្នាក់</th><th style="border:1px solid #999;padding:5px;">វត្តមាន</th><th style="border:1px solid #999;padding:5px;">មូលហេតុ</th><th style="border:1px solid #999;padding:5px;">លេខទូរស័ព្ទ</th><th style="border:1px solid #999;padding:5px;">ផ្សេងៗ</th></tr></thead><tbody>${rows}</tbody></table><div style="display:flex;justify-content:space-between;margin-top:30px;padding:0 12%;text-align:center;"><div>បានឃើញ និងឯកភាព<br><strong>នាយកសាលា</strong><br><br><br><strong>${appData.principal.name}</strong></div><div><strong>អ្នកកត់ត្រា</strong><br><br><br><strong>${appData.recorder.name}</strong></div></div></div>`;
+      pa.innerHTML = `<div style="font-family:'Kantumruy Pro',sans-serif;color:#000;"><div style="text-align:center;font-family:'Moul',serif;font-size:15px;line-height:1.7;">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ<div style="font-family:serif;font-size:12px;letter-spacing:5px;margin-top:2px;">***</div></div><div style="display:flex;align-items:center;gap:10px;margin-top:-8px;margin-bottom:8px;">${logoImg ? logoImg : ''}<div style="font-weight:bold;font-size:12px;line-height:1.6;">ក្រសួងអប់រំ យុវជន និងកីឡា<br>${appData.ministryDept}<br>${appData.districtOffice}<br>${SCHOOL_NAME}</div></div><h2 style="text-align:center;font-family:'Moul',serif;font-size:15px;margin:8px 0 4px 0;">បញ្ជីវត្តមានប្រជុំ - ${SCHOOL_NAME}</h2><p style="text-align:center;margin:0 0 10px 0;">កាលបរិច្ឆេទ៖ ${formatKhmerSolarDate(activeAttDate)}</p><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #999;padding:5px;">ល.រ</th><th style="border:1px solid #999;padding:5px;">គោត្តនាម និងនាម</th><th style="border:1px solid #999;padding:5px;">ភេទ</th><th style="border:1px solid #999;padding:5px;">តួនាទី</th><th style="border:1px solid #999;padding:5px;">ថ្នាក់</th><th style="border:1px solid #999;padding:5px;">វត្តមាន</th><th style="border:1px solid #999;padding:5px;">មូលហេតុ</th><th style="border:1px solid #999;padding:5px;">លេខទូរស័ព្ទ</th><th style="border:1px solid #999;padding:5px;">ហត្ថលេខា</th><th style="border:1px solid #999;padding:5px;">ផ្សេងៗ</th></tr></thead><tbody>${rows}</tbody></table><div style="display:flex;justify-content:space-between;margin-top:30px;padding:0 12%;text-align:center;"><div>បានឃើញ និងឯកភាព<br><strong>នាយកសាលា</strong><br>${appData.principal.stamp ? `<img src="${appData.principal.stamp}" alt="stamp" style="height:70px;object-fit:contain;margin:4px auto;display:block;" />` : `<br><br>`}<strong>${appData.principal.name}</strong></div><div><strong>អ្នកកត់ត្រា</strong><br><br><br><strong>${appData.recorder.name}</strong></div></div></div>`;
       pa.classList.remove('hidden'); window.print(); pa.classList.add('hidden');
     }
 
     function exportAttendanceWord(cat) {
       const logoSrc = appData.principal.logo || appData.recorder.logo || '';
       const logoImg = logoSrc ? `<img src="${logoSrc}" alt="logo" style="height:52px;width:52px;object-fit:contain;margin-bottom:4px;" />` : '';
-      const rows = appData.members.map((m,i)=>`<tr><td style="border:1px solid #999;padding:5px;text-align:center;">${toKhmerDigits(i+1)}</td><td style="border:1px solid #999;padding:5px;font-weight:bold;">${m.name}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.gender}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.role||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.classGrade||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempState[m.id]||'មក'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempReason[m.id]||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.phone||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempNote[m.id]||''}</td></tr>`).join('');
-      const html = `<div style="font-family:'Kantumruy Pro',sans-serif;">${logoImg ? `<div>${logoImg}</div>` : ''}<h2 style="text-align:center;">បញ្ជីវត្តមានប្រជុំ - ${SCHOOL_NAME}</h2><p style="text-align:center;">កាលបរិច្ឆេទ៖ ${formatKhmerSolarDate(activeAttDate)}</p><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #999;padding:5px;">ល.រ</th><th style="border:1px solid #999;padding:5px;">គោត្តនាម និងនាម</th><th style="border:1px solid #999;padding:5px;">ភេទ</th><th style="border:1px solid #999;padding:5px;">តួនាទី</th><th style="border:1px solid #999;padding:5px;">ថ្នាក់</th><th style="border:1px solid #999;padding:5px;">វត្តមាន</th><th style="border:1px solid #999;padding:5px;">មូលហេតុ</th><th style="border:1px solid #999;padding:5px;">លេខទូរស័ព្ទ</th><th style="border:1px solid #999;padding:5px;">ផ្សេងៗ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      const rows = appData.members.map((m,i)=>{
+        const sigCell = attTempSig[m.id]
+          ? `<img src="${attTempSig[m.id]}" alt="sig" style="height:28px;max-width:80px;object-fit:contain;" />`
+          : '';
+        return `<tr><td style="border:1px solid #999;padding:5px;text-align:center;">${toKhmerDigits(i+1)}</td><td style="border:1px solid #999;padding:5px;font-weight:bold;">${m.name}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.gender}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.role||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.classGrade||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempState[m.id]||'មក'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempReason[m.id]||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${m.phone||'-'}</td><td style="border:1px solid #999;padding:3px;text-align:center;">${sigCell}</td><td style="border:1px solid #999;padding:5px;text-align:center;">${attTempNote[m.id]||''}</td></tr>`;
+      }).join('');
+      const html = `<div style="font-family:'Kantumruy Pro',sans-serif;color:#000;"><div style="text-align:center;font-family:'Moul',serif;font-size:15px;">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ<div style="font-size:11px;letter-spacing:5px;">***</div></div><div style="font-weight:bold;font-size:12px;margin-bottom:8px;">${logoImg ? `<div>${logoImg}</div>` : ''}ក្រសួងអប់រំ យុវជន និងកីឡា<br>${appData.ministryDept}<br>${appData.districtOffice}<br>${SCHOOL_NAME}</div><h2 style="text-align:center;">បញ្ជីវត្តមានប្រជុំ - ${SCHOOL_NAME}</h2><p style="text-align:center;">កាលបរិច្ឆេទ៖ ${formatKhmerSolarDate(activeAttDate)}</p><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#e2e8f0;"><th style="border:1px solid #999;padding:5px;">ល.រ</th><th style="border:1px solid #999;padding:5px;">គោត្តនាម និងនាម</th><th style="border:1px solid #999;padding:5px;">ភេទ</th><th style="border:1px solid #999;padding:5px;">តួនាទី</th><th style="border:1px solid #999;padding:5px;">ថ្នាក់</th><th style="border:1px solid #999;padding:5px;">វត្តមាន</th><th style="border:1px solid #999;padding:5px;">មូលហេតុ</th><th style="border:1px solid #999;padding:5px;">លេខទូរស័ព្ទ</th><th style="border:1px solid #999;padding:5px;">ហត្ថលេខា</th><th style="border:1px solid #999;padding:5px;">ផ្សេងៗ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       const blob = new Blob(['\ufeff', `<html><head><meta charset="utf-8"></head><body>${html}</body></html>`], { type: 'application/msword' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `somnab_${cat}_attendance.doc`; a.click();
     }
